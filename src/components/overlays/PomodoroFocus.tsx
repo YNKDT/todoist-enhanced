@@ -8,7 +8,7 @@ import { usePomodoro } from '@/store/pomodoro';
 import { usePomodoroNow } from '@/hooks/usePomodoroClock';
 import { displayMsAt, formatClock } from '@/domain/pomodoro';
 import { colorValue } from '@/domain/colors';
-import { SYSTEM_LABELS, displayTaskContent, toDisplayPriority, weekLabel, type Item } from '@/domain/types';
+import { displayTaskContent, toDisplayPriority, weekLabel, type Item, monthLabel } from '@/domain/types';
 import { dueDate, formatRelativeDay } from '@/domain/dates';
 import { effectiveEstimate, formatDuration } from '@/domain/estimates';
 import { Icon } from '../Icon';
@@ -91,7 +91,7 @@ function TaskPanel({ item }: { item: Item }) {
   const has = (name: string) => item.labels.some((l) => l.toLowerCase() === name.toLowerCase());
   const when = due ? formatRelativeDay(due, locale)
     : has(weekLabel()) ? t('review.to.anytime')
-    : has(SYSTEM_LABELS.month) ? t('review.to.month') : null;
+    : has(monthLabel()) ? t('review.to.month') : null;
   const priority = toDisplayPriority(item.priority);
   /* The title is saved when the screen goes, too: ending the session closes it
      before the field has lost focus, and a rename must not be lost with it. */
@@ -134,13 +134,14 @@ function TaskPanel({ item }: { item: Item }) {
       </div>
       <div className="pomo-fs-titlerow">
         <button type="button" className={`check p${priority}`} role="checkbox" aria-checked={item.checked} aria-label={t('task.complete')} onClick={() => void toggleTask(item.id)} />
-        <input
+        <textarea
           className="pomo-fs-title"
+          rows={2}
           value={title}
           aria-label={t('detail.title')}
-          onChange={(event) => setTitle(event.target.value)}
+          onChange={(event) => setTitle(event.target.value.replace(/\n/g, ' '))}
           onBlur={commitTitle}
-          onKeyDown={(event) => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur(); }}
+          onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); (event.target as HTMLTextAreaElement).blur(); } }}
         />
       </div>
       {(when || minutes !== null) && (
